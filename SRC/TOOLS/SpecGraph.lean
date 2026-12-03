@@ -111,8 +111,8 @@ def main : IO Unit := do
       ("used_by", Json.arr ((usedBy s).map (Json.str ∘ short)))])
   IO.FS.writeFile "SPEC/dependencies.json" ((Json.mkObj entries).pretty ++ "\n")
   -- Markdown
-  let primary := specs.filter (usedBy · |>.isEmpty)
-  let secondary := specs.filter (!(usedBy ·).isEmpty)
+  let primary := specs.filter fun s => (usedBy s).isEmpty
+  let secondary := specs.filter fun s => !(usedBy s).isEmpty
   let list (xs : Array Name) : String :=
     if xs.isEmpty then "—" else ", ".intercalate (xs.toList.map fun x => s!"`{short x}`")
   let mut md := "# Spec dependencies\n\n"
