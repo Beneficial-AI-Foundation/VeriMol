@@ -7,15 +7,15 @@ did what.
 
 Licensed under the Apache License, Version 2.0. See the file LICENSE.
 
-The files in the folder reference/ may, at your option, be used under the MIT
-License instead. See the file reference/LICENSE-MIT.
+The files in the folder SRC/reference/ may, at your option, be used under the MIT
+License instead. See the file SRC/reference/LICENSE-MIT.
 
 
 Material from other projects
 ----------------------------
 
 This repository holds no file of another project, with one small exception.
-The files reference/test_cases.py and TestData.lean hold 100 SMILES texts that
+The files SRC/reference/test_cases.py and SRC/LEAN/TestData.lean hold 100 SMILES texts that
 are taken from the file Data/NCI/first_5K.smi of RDKit, release 2024.03.3
 (https://www.rdkit.org). The texts describe compounds of the NCI Open
 Database. RDKit is distributed under this licence:
@@ -57,7 +57,7 @@ James, with the contributors that it names, and its content is available
 under the GNU Free Documentation License 1.2. The document itself is not
 copied into this repository.
 
-The other tools and the data that the checks of reference/ use are no part of
+The other tools and the data that the checks of SRC/reference/ use are no part of
 this repository. They are fetched from their own sources and stay under their
-own licences: see reference/sources.py, reference/requirements.txt and the
+own licences: see SRC/reference/sources.py, SRC/reference/requirements.txt and the
 section "Acknowledgements" of README.md.
