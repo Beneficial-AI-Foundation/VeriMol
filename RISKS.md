@@ -15,7 +15,7 @@ change.
 A reader and a writer for SMILES, proofs about them, and one filter with one
 rule: no perfluorinated group of `n` or more carbon atoms. The compounds that
 the documents speak of are PFAS, ibuprofen, acetic acid and a few other small
-molecules. The tests hold more: `reference/test_cases.py` and `TestData.lean`
+molecules. The tests hold more: `SRC/reference/test_cases.py` and `SRC/LEAN/TestData.lean`
 carry well over a thousand SMILES texts. Most of them were written to try the
 reader, and 100 are compounds of the public NCI Open Database, from a file
 that RDKit ships ([`NOTICE`](NOTICE) names it). Those 100 were taken by their
@@ -26,7 +26,7 @@ concern, not a weapon, and the structural pattern that the rule looks for is
 public knowledge: it is in regulations and in review articles, and a short
 search with a widely used cheminformatics toolkit finds it; this repository
 contains such a search, written for RDKit, because the checks hold the Lean
-filter against it (`reference/check_filter.py`).
+filter against it (`SRC/reference/check_filter.py`).
 
 The risks below are about what this project could become, and about
 how it could be read, rather than about what it now contains.
@@ -114,21 +114,21 @@ perfluoro rule is the example) cam stay in the repository in full.
 
 **The same line applies to the checks, and that is easy to miss.** A test
 harness naturally enumerates the class a rule is about, because that is how
-you test a rule. `reference/check_filter.py` already does it: it builds every
+you test a rule. `SRC/reference/check_filter.py` already does it: it builds every
 perfluoroalkyl group of 1 to 10 carbon atoms without a ring, as a carboxylic
 acid and as a sulfonic acid, and demands that the filter and RDKit agree on
 each. For PFAS that is an unremarkable correctness test, and these structures
 are in any textbook. But a generator of every member of a class is the same
 object whatever the class, and for a rule that aims at dangerous chemistry
-the test harness would be the analogue generator, sitting in `reference/`
+the test harness would be the analogue generator, sitting in `SRC/reference/`
 where nobody thinks to look for one. A rule whose list stays outside the
 repository takes its enumerating test with it; what stays here is the test
 that the checker handles *an arbitrary list* correctly.
 
 The same goes for every other place where known answers live: the theorems
 about known compounds in
-[`VeriMol/Proofs/Compounds.lean`](VeriMol/Proofs/Compounds.lean), the expected
-results in `TestData.lean`, and the entries of `reference/sources.py`, where a
+[`SRC/LEAN/PROOF/VeriMolProofs/Compounds.lean`](SRC/LEAN/PROOF/VeriMolProofs/Compounds.lean), the expected
+results in `SRC/LEAN/TestData.lean`, and the entries of `SRC/reference/sources.py`, where a
 URL and a checksum of a curated collection are a pointer to that collection.
 Step 3 of the method in [`README.md`](README.md) asks that known compounds get
 their known answers. For a rule about dangerous chemistry, those known
@@ -144,13 +144,13 @@ published is that they were checked, together with the hash of the list.
   [`SECURITY.md`](SECURITY.md) says how.
 - If you find a way past a filter in this repository, treat it as a security
   report, not as a bug report, and use the private channel.
-- Changes to [`Audit.lean`](Audit.lean), [`Audit/Ledger.lean`](Audit/Ledger.lean)
+- Changes to [`SRC/LEAN/Audit.lean`](SRC/LEAN/Audit.lean), [`SRC/LEAN/Audit/Ledger.lean`](SRC/LEAN/Audit/Ledger.lean)
   and to `approvedMain` are changes to the thing that checks everything else.
   So are changes to the rule and to "sound"
-  ([`VeriMol/Proofs/Predicates/`](VeriMol/Proofs/Predicates/)), to the
+  ([`SRC/LEAN/SPEC/VeriMolSpec/Definitions/`](SRC/LEAN/SPEC/VeriMolSpec/Definitions/)), to the
   definitions of Core that they rest on (the report of the audit lists them
-  for each theorem), and to `lakefile.toml`, `lean-toolchain`, `Tests.lean`
-  and `reference/check_tests.py`. They get read line by line, and a pull
+  for each theorem), and to `SRC/LEAN/lakefile.toml`, `SRC/LEAN/lean-toolchain`, `SRC/LEAN/Tests.lean`
+  and `SRC/reference/check_tests.py`. They get read line by line, and a pull
   request that touches them should say in its description why. The
   fingerprints of the ledger catch an *accidental* change to a statement or to
   the definitions behind it. They are not built to catch a deliberate one:
@@ -249,7 +249,7 @@ read all of it.
 
 ## A green audit does not travel
 
-The audit ([`Audit.lean`](Audit.lean)) checks what a machine can check about
+The audit ([`SRC/LEAN/Audit.lean`](SRC/LEAN/Audit.lean)) checks what a machine can check about
 the code in the same commit as itself: that no proof is missing, that no
 axiom was added, that Core neither reads nor prints, that each of the 97
 statements of the ledger is the statement the ledger records. It is a strong
@@ -273,7 +273,7 @@ green. Hence:
 
 So anyone deciding whether to trust a filter built with this framework has to
 read the rule (the short definition under
-[`VeriMol/Proofs/Predicates/`](VeriMol/Proofs/Predicates/), written to be read
+[`SRC/LEAN/SPEC/VeriMolSpec/Definitions/`](SRC/LEAN/SPEC/VeriMolSpec/Definitions/), written to be read
 for exactly this reason) and the list of known compounds that fixes its
 meaning. The proof frees you from reading the checker. Nothing frees you from
 reading the rule.

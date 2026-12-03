@@ -34,19 +34,19 @@ keeps the earlier text in the edit history. [`RISKS.md`](RISKS.md), under
   proof and runs the tests. The CI workflow runs the same thing on a clean
   machine, and checks the kernel and the axioms with tools the project did
   not write.
-- Do not change `TestData.lean` by hand. It is written by
-  `reference/check_tests.py --write` from the model in `reference/model.py`.
-- Some files are the thing that checks everything else: [`Audit.lean`](Audit.lean),
-  [`Audit/Ledger.lean`](Audit/Ledger.lean), `approvedMain`, the rule and
-  "sound" in [`VeriMol/Proofs/Predicates/`](VeriMol/Proofs/Predicates/), the
-  definitions of Core they rest on, `lakefile.toml`, `lean-toolchain`,
-  `Tests.lean` and `reference/check_tests.py`. A pull request that touches
+- Do not change `SRC/LEAN/TestData.lean` by hand. It is written by
+  `SRC/reference/check_tests.py --write` from the model in `SRC/reference/model.py`.
+- Some files are the thing that checks everything else: [`SRC/LEAN/Audit.lean`](SRC/LEAN/Audit.lean),
+  [`SRC/LEAN/Audit/Ledger.lean`](SRC/LEAN/Audit/Ledger.lean), `approvedMain`, the rule and
+  "sound" in [`SRC/LEAN/SPEC/VeriMolSpec/Definitions/`](SRC/LEAN/SPEC/VeriMolSpec/Definitions/), the
+  definitions of Core they rest on, `SRC/LEAN/lakefile.toml`, `SRC/LEAN/lean-toolchain`,
+  `SRC/LEAN/Tests.lean` and `SRC/reference/check_tests.py`. A pull request that touches
   any of them gets read line by line, and should say in its description why
   it touches them. [`RISKS.md`](RISKS.md), under "What is asked of
   contributors", says what the fingerprints of the ledger do and do not
   catch.
 - A new rule needs its own short, readable definition under
-  `VeriMol/Proofs/Predicates/`, a proof that its checker agrees with it for
+  `SRC/LEAN/SPEC/VeriMolSpec/Definitions/`, a proof that its checker agrees with it for
   every `Mol`, and the known compounds that fix its meaning.
 
 ## What the documents are for

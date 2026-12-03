@@ -1,0 +1,120 @@
+# Build description for Lake, Lean's build tool. Written by hand.
+# No [[require]] sections: this project has no dependencies (rule 2 of the
+# project; CLAIMS.md lists the nine rules that the comments here cite).
+
+name = "verimol"
+version = "0.1.0"
+
+# What a plain "lake build" builds: the three layers, the file that imports
+# them, and the program. These are also the targets that VeriLib analyses for
+# the certificate, so they must load into one Lean environment: the second
+# program "answers" and the tests each declare their own `main`, and the audit
+# holds specimens of violations (an axiom, a `sorry`) for its self-test, so
+# they are not default targets. "lake build Audit" runs the audit, and
+# "lake test" builds the audit, the second program and the tests and runs
+# them all.
+defaultTargets = ["CODE", "SPEC", "PROOF", "VeriMol", "app"]
+
+# What "lake test" runs, after building everything it needs (see "tests" at
+# the end of this file).
+testDriver = "tests"
+
+# Options for every Lean file of the project.
+# autoImplicit = false: a name that was never introduced is an error. Without
+# this, a misspelt variable in a theorem statement silently becomes a new
+# "for all" variable and the theorem says something else than intended.
+[leanOptions]
+autoImplicit = false
+
+# ---------------------------------------------------------------- libraries
+#
+# The project has three layers, each a library of its own:
+#   CODE   the implementation: CODE/VeriMol.lean with the files under
+#          CODE/VeriMol/ (Core in the rules of CLAIMS.md), and CODE/Main.lean,
+#          the input and output of the program. CODE imports neither SPEC nor
+#          PROOF.
+#   SPEC   the statements: SPEC/VeriMolSpec.lean with the files under
+#          SPEC/VeriMolSpec/. Each guarantee is a `def <name> : Prop`, and
+#          the definitions that are used only to state them stand here too.
+#   PROOF  the proofs: PROOF/VeriMolProofs.lean with the files under
+#          PROOF/VeriMolProofs/ (Proofs in the rules of CLAIMS.md).
+
+# All the logic: pure, total functions (the root CODE.VeriMol: CODE/VeriMol.lean
+# with the files under CODE/VeriMol/), and CODE/Main.lean, the program's input
+# and output. Main is a module of this library because Audit.lean imports it:
+# Lake rechecks an import only into a library. The executable "app" below has
+# its own root, CODE/App.lean, which only imports CODE.Main: a module may not
+# be both a library module and an executable root (VeriLib's analysis refuses
+# that, since both builds write the same .olean).
+# warningAsError = true: any warning in these files stops the build (rule 6).
+[[lean_lib]]
+name = "CODE"
+roots = ["CODE.VeriMol", "CODE.Main"]
+leanOptions = { warningAsError = true }
+
+# The statements and the definitions that are used only to state them.
+[[lean_lib]]
+name = "SPEC"
+roots = ["SPEC.VeriMolSpec"]
+leanOptions = { warningAsError = true }
+
+# Theorems about the logic.
+# moreLeanArgs are used by "lake build" and "lake test", but not by the editor.
+# -DwarningAsError=true: any warning stops the build here as well (rule 6).
+# -Dwarn.sorry=false: except the warning about "sorry", because an open theorem
+# may contain "sorry" (rule 9). The audit reports every open theorem instead,
+# and the editor still marks every "sorry".
+[[lean_lib]]
+name = "PROOF"
+roots = ["PROOF.VeriMolProofs"]
+moreLeanArgs = ["-DwarningAsError=true", "-Dwarn.sorry=false"]
+
+# The logic with its statements and theorems: VeriMol.lean, which imports the
+# three root files above and holds nothing else. Another project imports it
+# as VeriMol.
+[[lean_lib]]
+name = "VeriMol"
+roots = ["VeriMol"]
+leanOptions = { warningAsError = true }
+
+# Checks the rules of the project that a machine can check. Root file: Audit.lean
+[[lean_lib]]
+name = "Audit"
+leanOptions = { warningAsError = true }
+
+# The expected results of the tests. Root file: TestData.lean
+# That file is written by ../reference/check_tests.py from the model (SPEC.md as
+# a Python program) and is never changed by hand. Tests.lean imports it.
+[[lean_lib]]
+name = "TestData"
+leanOptions = { warningAsError = true }
+
+# -------------------------------------------------------------- executables
+
+# The program itself: input and output only. Built to .lake/build/bin/app
+[[lean_exe]]
+name = "app"
+root = "CODE.App"
+leanOptions = { warningAsError = true }
+
+# A second small program, for the checks only. Built to .lake/build/bin/answers
+# It gives what VeriMol.run gives for many lists of command-line arguments in
+# one start. It is not the program: "app" is. Answers.lean says why it exists,
+# how it is called and what it prints.
+[[lean_exe]]
+name = "answers"
+root = "Answers"
+leanOptions = { warningAsError = true }
+
+# The tests. Built to .lake/build/bin/tests
+# needs: what must be built before the tests run.
+#   "app": the tests also run the program itself.
+#   "answers": the tests hold the second program against the same expected
+#   answers as the program.
+#   "VeriMol" and "Audit": so that "lake test" alone builds everything and
+#   runs the audit. If the audit fails, the tests do not start.
+[[lean_exe]]
+name = "tests"
+root = "Tests"
+needs = ["app", "answers", "VeriMol", "Audit"]
+leanOptions = { warningAsError = true }

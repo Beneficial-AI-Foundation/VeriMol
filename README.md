@@ -133,7 +133,7 @@ stand behind that step.
   project's own audit, which checks that the program that runs is the one
   of the proofs (no missing proof, no added axiom, no other code put in its
   place, in the ways that it knows of), and which nothing checks; the six
-  lines of `Main.lean` that do the input and output (see
+  lines of `SRC/LEAN/CODE/Main.lean` that do the input and output (see
   ["Trusted"](#empirically-tested-and-trusted)); and how whoever receives the `Mol` reads it.
 
 - **What is never claimed.** That a molecule which passes is actually harmless.
@@ -156,7 +156,7 @@ known ways past it were found by reading the rule, not by searching for them
 ## Try it
 
 You need [elan](https://github.com/leanprover/elan), the installer of Lean 4;
-it fetches the exact version, 4.36.0, that the file `lean-toolchain` names.
+it fetches the exact version, 4.36.0, that the file `SRC/LEAN/lean-toolchain` names.
 There are no other dependencies: no Mathlib and no other package. The
 project was developed and tested on Linux, and not tried on macOS or
 Windows: two of the tests start the program through a Unix shell (`sh`), and
@@ -165,7 +165,7 @@ none. The first `lake test` builds everything and takes a few minutes.
 
 ```
 git clone https://github.com/Beneficial-AI-Foundation/VeriMol.git
-cd VeriMol
+cd VeriMol/SRC/LEAN                                 # the Lake project
 lake test                                           # builds everything, checks every proof, runs every test
 .lake/build/bin/app 'CC(=O)O'                       # reads acetic acid and prints its Mol
 .lake/build/bin/app filter perfluoro 6 'CC(=O)O'    # asks the filter about acetic acid
@@ -283,12 +283,12 @@ theorem filterPerfluoro_eq_ok_iff (n : Nat) (text : List Char) (m : Mol) :
 In words: the filter hands on a `Mol` exactly when the SMILES is read as
 that `Mol`, the `Mol` is sound, and the rule holds for it. Both definitions
 also give the same answer for every numbering of the atoms of a molecule.
-They stand in [`VeriMol/Proofs/Predicates/`](VeriMol/Proofs/Predicates/), in
+They stand in [`SRC/LEAN/SPEC/VeriMolSpec/Definitions/`](SRC/LEAN/SPEC/VeriMolSpec/Definitions/), in
 two short files that are written to be read.
 
 **Checked against what is known** (step 3 above). Five known PFAS and
 ibuprofen get their known answers, each as one theorem in
-[`VeriMol/Proofs/Compounds.lean`](VeriMol/Proofs/Compounds.lean): Lean's
+[`SRC/LEAN/PROOF/VeriMolProofs/Compounds.lean`](SRC/LEAN/PROOF/VeriMolProofs/Compounds.lean): Lean's
 kernel, the small program that has the last word on every proof, runs the
 reader and the two proven checkers.
 
@@ -333,7 +333,7 @@ numbers).
   carbon atom are not looked at, so a chain of a chlorofluorocarbon is
   counted as a perfluorinated group; the definition of PFAS that the OECD
   recommended in 2021 reads such an atom the other way
-  ([`VeriMol/Proofs/Predicates/FluoroGroup.lean`](VeriMol/Proofs/Predicates/FluoroGroup.lean),
+  ([`SRC/LEAN/SPEC/VeriMolSpec/Definitions/FluoroGroup.lean`](SRC/LEAN/SPEC/VeriMolSpec/Definitions/FluoroGroup.lean),
   the file of the rule, has the reference). [`SPEC.md`](SPEC.md), section 16,
   has the examples and the full list.
 - **That "sound" is the right test.** It is narrow on purpose: of the
@@ -399,7 +399,7 @@ C/C=C/[C@@H](C)O
   depends on the molecule and not on how its atoms were numbered. That is
   proven, wherever `canonical` gives a SMILES.
 
-All the logic is a library, `VeriMol.Core`, of pure and total functions on
+All the logic is a library, `CODE.VeriMol`, of pure and total functions on
 simple data; a small command-line program, `app`, does the input and output
 around it.
 
@@ -532,7 +532,7 @@ What they do not cover has to be trusted:
 - **Lean itself.** Its kernel, the small program that checks the proofs,
   and the compilers that turn the proven functions into the program that
   runs.
-- **The six lines of input and output** (`Main.lean`). The theorems reach
+- **The six lines of input and output** (`SRC/LEAN/CODE/Main.lean`). The theorems reach
   as far as `VeriMol.run`, the function that is the whole program. The six
   lines around it hand it the arguments and print its answer, and nothing
   is proven about them.
@@ -571,13 +571,14 @@ say, and every check with its numbers.
 
 | Piece | Files | Purpose |
 |---|---|---|
-| `VeriMol.Core` | `VeriMol/Core/` | all the logic, as pure functions that only compute and neither read nor print: the reader, the writer, the canonical form, the two checkers and the filter |
-| `VeriMol.Proofs` | `VeriMol/Proofs/` | the theorems about `VeriMol.Core`. `Predicates/` has the definition of "sound" and the rule of the filter, and `Compounds.lean` the known compounds |
-| `app` | `Main.lean` | the program: input and output only |
-| `tests` | `Tests.lean`, `TestData.lean` | the tests, run by `lake test`; a script writes the expected results into `TestData.lean` |
-| `Audit` | `Audit.lean`, `Audit/Ledger.lean` | the audit, which checks, whenever the project is built after a change, those rules of the project that a machine can check; and the ledger, its list of the 97 statements, each with a fingerprint |
-| `answers` | `Answers.lean` | a second small program, for the checks only |
-| `reference` | `reference/` | not part of the program: the specification as a Python model, and the checks against it, against RDKit and against Open Babel |
+| `CODE` | `SRC/LEAN/CODE/` | all the logic, as pure functions that only compute and neither read nor print: the reader, the writer, the canonical form, the two checkers and the filter |
+| `SPEC` | `SRC/LEAN/SPEC/` | the statements: every guarantee as a named `def <name> : Prop` with a plain-English description (`VeriMolSpec/SPECS_FOR_HUMANS/` and `VeriMolSpec/SECONDARY_SPECS/`), and in `VeriMolSpec/Definitions/` the definition of "sound", the rule of the filter and the other definitions that are used only to state theorems |
+| `PROOF` | `SRC/LEAN/PROOF/` | the theorems about `CODE.VeriMol`, with `VeriMolProofs/Compounds.lean` the known compounds, and in `VeriMolProofs/Specs/` one proof for each spec of SPEC |
+| `app` | `SRC/LEAN/CODE/Main.lean` | the program: input and output only |
+| `tests` | `SRC/LEAN/Tests.lean`, `SRC/LEAN/TestData.lean` | the tests, run by `lake test`; a script writes the expected results into `SRC/LEAN/TestData.lean` |
+| `Audit` | `SRC/LEAN/Audit.lean`, `SRC/LEAN/Audit/Ledger.lean` | the audit, which checks, whenever the project is built after a change, those rules of the project that a machine can check; and the ledger, its list of the 97 statements, each with a fingerprint |
+| `answers` | `SRC/LEAN/Answers.lean` | a second small program, for the checks only |
+| `reference` | `SRC/reference/` | not part of the program: the specification as a Python model, and the checks against it, against RDKit and against Open Babel |
 
 | Document | What it says |
 |---|---|
@@ -586,7 +587,7 @@ say, and every check with its numbers.
 | [`RISKS.md`](RISKS.md) | the risks of the project and of filters in general, the line of its scope, what is asked of contributors and users, and what to watch for when wiring the filter into something |
 | [`SECURITY.md`](SECURITY.md) | how to report a way past a filter, or a hole in the audit, privately |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | the two things to know before opening an issue or a pull request, and what `lake test` must say |
-| [`reference/README.md`](reference/README.md) | what the program is checked against, and how to run those checks (they need Python; the Lean program does not) |
+| [`SRC/reference/README.md`](SRC/reference/README.md) | what the program is checked against, and how to run those checks (they need Python; the Lean program does not) |
 
 These three documents call a SMILES a *text*: they also have to speak of
 inputs that are not SMILES.
@@ -612,7 +613,7 @@ Four safeguards ([`CLAIMS.md`](CLAIMS.md) has the details):
 - **Audit.** Every build checks that the logic only computes: it reads and
   prints nothing, and it uses no `sorry`, no axiom, and no `partial`,
   `unsafe`, `@[implemented_by]` or `@[extern]`. Reading and printing is
-  left to `Main.lean`, which must match a copy that the author has read.
+  left to `SRC/LEAN/CODE/Main.lean`, which must match a copy that the author has read.
 - **Tests.** No expected result comes from the Lean program itself.
 
 ## Related work
@@ -673,7 +674,7 @@ The project rests on the work of others, with thanks to all of them:
   MoleculeNet ([Wu et al., 2018](https://doi.org/10.1039/C7SC02664A)), as
   the DeepChem project hosts them.
 
-Their files are not copied into this repository: `reference/fetch.py`
+Their files are not copied into this repository: `SRC/reference/fetch.py`
 fetches them, and [`NOTICE`](NOTICE) names the one small exception. Where
 this project reads a SMILES differently from one of these programs,
 `SPEC.md` says so as a difference between two readings, not as a fault of
@@ -683,10 +684,10 @@ theirs.
 
 Copyright 2026 Markus Dablander. Licensed under the Apache License, Version
 2.0: see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). The scripts under
-`reference/` are not needed to build or to use the Lean program. They may,
+`SRC/reference/` are not needed to build or to use the Lean program. They may,
 at your option, be used under the MIT License instead
-([`reference/LICENSE-MIT`](reference/LICENSE-MIT));
-[`reference/README.md`](reference/README.md) says why.
+([`SRC/reference/LICENSE-MIT`](SRC/reference/LICENSE-MIT));
+[`SRC/reference/README.md`](SRC/reference/README.md) says why.
 
 To cite the project, use [`CITATION.cff`](CITATION.cff), or "Cite this
 repository" on the GitHub page. Questions, corrections and reports of

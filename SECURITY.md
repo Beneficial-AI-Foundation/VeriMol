@@ -11,8 +11,8 @@ wrong order.
   repository hands on although the rule it is built on should refuse it, or
   an input that makes the filter answer when it should refuse.
 - **A hole in the audit.** A way to get a `sorry`, an axiom, a `partial` or
-  `unsafe` declaration, input or output in `VeriMol.Core`, or a changed
-  theorem statement, past [`Audit.lean`](Audit.lean) and its ledger. The
+  `unsafe` declaration, input or output in `CODE.VeriMol`, or a changed
+  theorem statement, past [`SRC/LEAN/Audit.lean`](SRC/LEAN/Audit.lean) and its ledger. The
   audit is what stands behind every claim in [`CLAIMS.md`](CLAIMS.md), so a
   way around it undermines all of them at once.
 - **A reading of a SMILES that is wrong in a direction that matters.** The
