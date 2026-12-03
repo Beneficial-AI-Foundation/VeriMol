@@ -5,8 +5,15 @@
 name = "verimol"
 version = "0.1.0"
 
-# What a plain "lake build" builds: the libraries and the three executables.
-defaultTargets = ["CODE", "SPEC", "PROOF", "VeriMol", "Audit", "TestData", "app", "answers", "tests"]
+# What a plain "lake build" builds: the three layers, the file that imports
+# them, and the program. These are also the targets that VeriLib analyses for
+# the certificate, so they must load into one Lean environment: the second
+# program "answers" and the tests each declare their own `main`, and the audit
+# holds specimens of violations (an axiom, a `sorry`) for its self-test, so
+# they are not default targets. "lake build Audit" runs the audit, and
+# "lake test" builds the audit, the second program and the tests and runs
+# them all.
+defaultTargets = ["CODE", "SPEC", "PROOF", "VeriMol", "app"]
 
 # What "lake test" runs, after building everything it needs (see "tests" at
 # the end of this file).

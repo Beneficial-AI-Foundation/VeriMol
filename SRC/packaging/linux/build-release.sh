@@ -11,12 +11,12 @@ root=$(cd "$(dirname "$0")/../../.." && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# 1. Build everything: the three libraries, the audit (Audit.lean runs while it is built and
-#    fails the build if a rule of the project is broken, an axiom beyond the three standard ones
-#    is used, or a theorem of the ledger has changed), the program and the tests. Lean reports
-#    every sorry as "declaration uses 'sorry'"; fail on it (comments that mention sorry are fine).
+# 1. Build the default targets (the three layers and the program), then the audit (Audit.lean
+#    runs while it is built and fails the build if a rule of the project is broken, an axiom
+#    beyond the three standard ones is used, or a theorem of the ledger has changed). Lean
+#    reports every sorry as "declaration uses 'sorry'"; fail on it.
 cd "$root/SRC/LEAN"
-lake build > "$work/build.log" 2>&1 || { cat "$work/build.log"; exit 1; }
+{ lake build && lake build Audit; } > "$work/build.log" 2>&1 || { cat "$work/build.log"; exit 1; }
 cat "$work/build.log"
 lake build app
 if grep -q "declaration uses 'sorry'" "$work/build.log"; then echo "sorry in the build" >&2; exit 1; fi

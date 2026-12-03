@@ -6,7 +6,7 @@ import Audit.Ledger
 /-!
 # Audit: the rules of the project that a machine can check
 
-Lean runs this file as part of `lake build` and of `lake test`. If one of the
+Lean runs this file as part of `lake build Audit` and of `lake test`. If one of the
 rules that it checks is broken, the build fails and lists what is wrong.
 Otherwise it prints a report that says, for each theorem of the ledger,
 whether it is proven or open, and on which definitions its meaning rests.
