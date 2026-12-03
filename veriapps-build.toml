@@ -3,7 +3,8 @@
 # signs the result. It says WHAT is needed, never where to get it: no URLs.
 #
 # VeriMol has no Lake dependencies (no [[require]] in SRC/LEAN/lakefile.toml, no Mathlib), so
-# there are no [[source]] entries: the only third-party input is the Lean toolchain itself.
+# no source is needed: the only third-party input is the Lean toolchain itself (the one
+# [[source]] at the end is a workaround, see there).
 
 [app]
 slug = "verimol"
@@ -25,3 +26,12 @@ steps = [
 src_dir = "SRC/LEAN"
 modules = ["CODE.VeriMol", "SPEC.VeriMolSpec", "PROOF.VeriMolProofs"]
 exe_root = "CODE.Main"
+
+# Not used by the build. Only here to work around VeriLib's build engine, which mounts a /deps
+# folder that it creates only when the recipe declares at least one source. zlib 1.4 is already
+# pinned by VeriLib (D.7). Remove this entry once the engine creates the folder itself.
+[[source]]
+name = "zlib"
+version = "1.4"
+file = "zlib-1.4.tar.gz"
+sha256 = "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
