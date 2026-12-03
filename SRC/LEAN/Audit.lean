@@ -247,10 +247,12 @@ reason. Theorem 45 of `CLAIMS.md` is stated with the type `Molecule`, a
 quotient of well formed `Mol`s, and with `CanonicalText`. Their definitions
 need proofs (that "the same molecule, numbered differently" is an
 equivalence, and that the writer of `canonical` gives the same answer for
-every numbering), and one statement names `read_wellFormed`. So the file of
-SPEC that states theorem 45 imports the file of PROOF that defines them. -/
+every numbering), and one statement names `read_wellFormed`. So the two files
+of SPEC that state the parts of theorem 45 import the file of PROOF that
+defines them. -/
 def specFromProof : List (Name × Name) :=
-  [(`SPEC.VeriMolSpec.SPECS_FOR_HUMANS.Correctness.Molecules, `PROOF.VeriMolProofs.Molecule)]
+  [(`SPEC.VeriMolSpec.SPECS_FOR_HUMANS.Correctness.Molecules, `PROOF.VeriMolProofs.Molecule),
+   (`SPEC.VeriMolSpec.SECONDARY_SPECS.Molecules, `PROOF.VeriMolProofs.Molecule)]
 
 /-- Does a file belong to a library? A library is its root file and the files
 under the folder of the same name: `CODE.VeriMol` and `CODE.VeriMol.Mol`
