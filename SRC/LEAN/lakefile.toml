@@ -32,14 +32,17 @@ autoImplicit = false
 #   PROOF  the proofs: PROOF/VeriMolProofs.lean with the files under
 #          PROOF/VeriMolProofs/ (Proofs in the rules of CLAIMS.md).
 
-# All the logic: pure, total functions (the root CODE.VeriMol), and the
-# program's input and output (CODE.Main, also the root of "app" below; the
-# library entry lets Audit.lean import it, and Lake follows an import only
-# into a library, so Audit.lean is built again whenever Main.lean changes).
+# All the logic: pure, total functions. Root file: CODE/VeriMol.lean, with
+# the files under CODE/VeriMol/. CODE/Main.lean, the program's input and
+# output, is the root of the executable "app" below and of no library: a
+# module that is both a library module and an executable root is ambiguous
+# for VeriLib's analysis (both builds write the same .olean). Audit.lean
+# imports CODE.Main all the same; Lake finds it as the module of "app" and
+# builds Audit.lean again whenever CODE/Main.lean changes.
 # warningAsError = true: any warning in these files stops the build (rule 6).
 [[lean_lib]]
 name = "CODE"
-roots = ["CODE.VeriMol", "CODE.Main"]
+roots = ["CODE.VeriMol"]
 leanOptions = { warningAsError = true }
 
 # The statements and the definitions that are used only to state them.
