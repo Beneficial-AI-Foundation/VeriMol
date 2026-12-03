@@ -969,8 +969,10 @@ def repositoryChecks : IO (List Test) := do
     test "VeriMol.lean imports CODE.VeriMol, SPEC.VeriMolSpec and PROOF.VeriMolProofs, and nothing else"
       imports libraries,
     test "VeriMol.lean contains only import lines" others [],
-    test "every file under CODE/, SPEC/ and PROOF/ belongs to a library, or is CODE/Main.lean"
-      (sources.filter fun file => file != "VeriMol" && file != "CODE.Main"
+    test "CODE/App.lean, the root of the executable app, imports CODE.Main and holds nothing else"
+      (← rootFile repository "CODE.App") (["CODE.Main"], []),
+    test "every file under CODE/, SPEC/ and PROOF/ belongs to a library, or is CODE/Main.lean or CODE/App.lean"
+      (sources.filter fun file => file != "VeriMol" && file != "CODE.Main" && file != "CODE.App"
         && !libraries.any fun library => file == library || file.startsWith (library ++ ".")) [],
     test ("no compiled file of VeriMol.lean, CODE/, SPEC/ or PROOF/ is left over from a deleted or "
         ++ "renamed file, and compiled files are there (if this fails, run \"lake clean\" and then "

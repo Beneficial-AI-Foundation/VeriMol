@@ -32,17 +32,17 @@ autoImplicit = false
 #   PROOF  the proofs: PROOF/VeriMolProofs.lean with the files under
 #          PROOF/VeriMolProofs/ (Proofs in the rules of CLAIMS.md).
 
-# All the logic: pure, total functions. Root file: CODE/VeriMol.lean, with
-# the files under CODE/VeriMol/. CODE/Main.lean, the program's input and
-# output, is the root of the executable "app" below and of no library: a
-# module that is both a library module and an executable root is ambiguous
-# for VeriLib's analysis (both builds write the same .olean). Audit.lean
-# imports CODE.Main all the same; Lake finds it as the module of "app" and
-# builds Audit.lean again whenever CODE/Main.lean changes.
+# All the logic: pure, total functions (the root CODE.VeriMol: CODE/VeriMol.lean
+# with the files under CODE/VeriMol/), and CODE/Main.lean, the program's input
+# and output. Main is a module of this library because Audit.lean imports it:
+# Lake rechecks an import only into a library. The executable "app" below has
+# its own root, CODE/App.lean, which only imports CODE.Main: a module may not
+# be both a library module and an executable root (VeriLib's analysis refuses
+# that, since both builds write the same .olean).
 # warningAsError = true: any warning in these files stops the build (rule 6).
 [[lean_lib]]
 name = "CODE"
-roots = ["CODE.VeriMol"]
+roots = ["CODE.VeriMol", "CODE.Main"]
 leanOptions = { warningAsError = true }
 
 # The statements and the definitions that are used only to state them.
@@ -76,7 +76,7 @@ name = "Audit"
 leanOptions = { warningAsError = true }
 
 # The expected results of the tests. Root file: TestData.lean
-# That file is written by reference/check_tests.py from the model (SPEC.md as
+# That file is written by ../reference/check_tests.py from the model (SPEC.md as
 # a Python program) and is never changed by hand. Tests.lean imports it.
 [[lean_lib]]
 name = "TestData"
@@ -87,7 +87,7 @@ leanOptions = { warningAsError = true }
 # The program itself: input and output only. Built to .lake/build/bin/app
 [[lean_exe]]
 name = "app"
-root = "CODE.Main"
+root = "CODE.App"
 leanOptions = { warningAsError = true }
 
 # A second small program, for the checks only. Built to .lake/build/bin/answers

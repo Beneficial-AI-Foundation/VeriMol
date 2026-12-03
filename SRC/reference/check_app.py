@@ -773,17 +773,21 @@ def built():
         print("NOT RUN: THE MODEL ON DISK IS NOT THE MODEL THAT THIS SCRIPT LOADED. It was changed in the last seconds.")
         return None
     # Both programs must hold the same compiled code of Core: what Lake handed to the linker may differ
-    # in its first entry only, which is the compiled Main.lean for the one and Answers.lean for the other.
+    # only in the program's own files, the compiled CODE/App.lean and CODE/Main.lean for the one and
+    # Answers.lean for the other.
     for_app, for_answers = linked_from(APP), linked_from(ANSWERS)
-    of_core = [entry for entry in for_app[1:] if re.search(r"[/\\]ir[/\\]VeriMol[/\\]Core\b", entry)]
-    if not (of_core and for_app[1:] == for_answers[1:] and re.search(r"[/\\]Main\.c\.o", for_app[0])
-            and re.search(r"[/\\]Answers\.c\.o", for_answers[0])):
+    own_app = [entry for entry in for_app if re.search(r"[/\\]CODE[/\\](App|Main)\.c\.o", entry)]
+    own_answers = [entry for entry in for_answers if re.search(r"[/\\]Answers\.c\.o", entry)]
+    rest_app = [entry for entry in for_app if entry not in own_app]
+    rest_answers = [entry for entry in for_answers if entry not in own_answers]
+    of_core = [entry for entry in rest_app if re.search(r"[/\\]ir[/\\]CODE[/\\]VeriMol\b", entry)]
+    if not (of_core and rest_app == rest_answers and len(own_app) == 2 and len(own_answers) == 1):
         print("NOT RUN: THE TWO PROGRAMS ARE NOT MADE FROM THE SAME COMPILED FILES OF CORE, as far as this script can see. "
               "It reads what Lake handed to the linker, in .lake/build/bin/app.rsp and .lake/build/bin/answers.rsp: the two "
-              "must differ in their first entry only, the compiled Main.lean and the compiled Answers.lean.")
+              "must differ only in the compiled CODE/App.lean and CODE/Main.lean and the compiled Answers.lean.")
         return None
     print(f"Both programs are made from the same {len(of_core)} compiled files of Core: what Lake handed to the linker "
-          "differs in the first entry only, the compiled Main.lean and the compiled Answers.lean.")
+          "differs only in the compiled CODE/App.lean and CODE/Main.lean and the compiled Answers.lean.")
     return at_the_start
 
 
