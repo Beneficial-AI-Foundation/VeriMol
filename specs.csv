@@ -1,0 +1,52 @@
+Folder,Topic,Specification description,Lean name
+Security,,,
+,Safety filter,,
+,,"When the program is asked `filter perfluoro N` about a SMILES text (a line of text that describes a molecule), with N a whole number of at least 1 written in digits, it succeeds exactly when the text is read as a molecule that passes the basic chemistry check and has no perfluorinated group (""forever chemical"" part) of N or more carbon atoms. It then prints that molecule, with exit code 0 and no error, and it ends with exit code 0 for no other text.",VeriMolProofs.run_filter_answers
+,,"Listing the atoms of a molecule in another order cannot change the filter's answer: for two internally consistent descriptions of the same molecule that differ only in the order of the atoms, both pass the basic chemistry check or neither does, and, for every N, both have a perfluorinated group of N or more carbon atoms or neither has.",VeriMolProofs.filter_same_for_every_numbering
+,,"Six known compounds, each written as one fixed SMILES text, get their known answers: each is read and passes the basic chemistry check; the largest perfluorinated group has exactly 7 carbon atoms in PFOA and in two branched forms of it, exactly 6 in PFHxS and exactly 5 in PFHxA; and ibuprofen has no perfluorinated group at all.",VeriMolProofs.known_compounds
+Privacy,,,
+Stability,,,
+,Every request gets an answer,,
+,,"Whatever it is given on the command line, the part of the program that works out the answer gives one of two kinds of answer: success (exit code 0, nothing on the error output), or an error (exit code 1, nothing on the normal output, and one line ""error: "" plus a message on the error output). The last step, which only prints this answer, is not part of the statement.",VeriMolProofs.run_succeeds_or_reports_error
+Correctness,,,
+,Command line,,
+,,"Two SMILES texts that are both read successfully get the same output from the program, each given alone, exactly when they are read as exactly the same molecule, atom for atom in the same order.",VeriMolProofs.run_eq_iff
+,,"If the program, given one text alone, succeeds, then the text was read as a molecule, and what the program printed is that molecule, in the program's printout format.",VeriMolProofs.read_of_run
+,,"A text that cannot be read as a molecule, and is not one of the words rewrite, plain and canonical, gets the reader's own description of what is wrong as the error line, with exit code 1 and nothing on the normal output.",VeriMolProofs.run_of_read_error
+,,"Arguments that are none of the accepted forms (one text that is not one of the words rewrite, plain and canonical; one of these three words followed by a text; or the words filter perfluoro followed by a valid number and a text) get the fixed message that lists the accepted forms, with exit code 1 and nothing on the normal output.",VeriMolProofs.run_usage
+,,"For a text that is read as a molecule, `rewrite` and `plain` answer with what the program's writer gives for that molecule (in the usual form with round brackets, or in the plain form): the written text and a line break with exit code 0, or the writer's error message with exit code 1.",VeriMolProofs.run_rewrite_plain
+,,"The number N in `filter perfluoro N` is accepted exactly when it is written with one or more of the digits 0 to 9 and nothing else, and its value is not 0; N is then that value, read as an ordinary decimal number.",VeriMolProofs.groupSize?_eq_some_iff
+,Reading SMILES,,
+,,"When a SMILES text is read, the molecule has one atom for each atom written in the text, in the same order, with the element, mass number and charge written there. Its number of hydrogen atoms is the one written in square brackets, or, for an atom written without brackets, what the program's own rule for unwritten hydrogens gives for the bonds that the atom has.",VeriMolProofs.read_atoms
+,Rewriting,,
+,,"If `rewrite` (or `plain`) prints a text for some input, then giving it that printed text gets exactly the same answer again.",VeriMolProofs.run_rewrite_again
+,,"For two inputs that `rewrite` (or `plain`) both writes back, the two written texts are the same exactly when the two inputs are read as exactly the same molecule.",VeriMolProofs.run_rewrite_eq_iff
+,,"For a text that is read as a molecule without 3D marks (no marks for mirror-image forms or for the sides of a double bond), `rewrite` and `plain` always print a text, with one possible exception: the error ""more than 99 ring numbers are needed at the same time"".",VeriMolProofs.run_rewrite_of_read
+,Ring numbers,,
+,,"When either way of writing refuses a molecule because more than 99 ring numbers (the digits that close rings in a SMILES text) would be needed, the refusal is justified: the molecule is internally consistent, every atom can be written, and at some atom more than 99 ring bonds would be open at the same time.",VeriMolProofs.Spelling.write_tooManyRingNumbers_sound
+,,"For a molecule without 3D marks, the plain writer gives a text exactly when the molecule is internally consistent, every atom can be written, and at no atom more than 99 ring bonds (bonds between atoms that are not next to each other in the atom order) are open at once. It answers with the ring-number message exactly when the first two hold and at some atom more than 99 are open.",VeriMolProofs.writePlain_ring_numbers
+,,"For a text that is read as a molecule without 3D marks, `rewrite` and `plain` answer with the error about more than 99 ring numbers exactly when, counting the bonds that their way of writing marks with ring numbers, more than 99 would be open at the same atom.",VeriMolProofs.run_ring_numbers
+,"Same molecule, numbered differently",,
+,,"Two internally consistent molecules are ""the same molecule with the atoms numbered differently"" exactly when the second is the first with its atoms put in a new order, using every atom number exactly once.",VeriMolProofs.Mol.renumbered_iff_arrange
+,,"Two internally consistent molecules with the same atoms in the same order, and the same bonds and the same 3D marks (each bond or mark present in one exactly when it is present in the other), are exactly the same.",VeriMolProofs.Mol.eq_of_sameFacts
+,Chosen form,,
+,,"When the program finds the chosen (standard) numbering of an internally consistent molecule, that numbering comes first, in the program's documented sort order, among all internally consistent numberings of the same molecule.",VeriMolProofs.Mol.chosenForm_least
+,Canonical text,,
+,,"If `canonical` prints a text, reading that text gives the same molecule as the input, possibly with its atoms numbered differently.",VeriMolProofs.run_canonical_same_molecule
+,,"If `canonical` prints a text for one input, it prints that same text for a second input exactly when the two are read as the same molecule, possibly with the atoms numbered differently.",VeriMolProofs.run_canonical_eq_iff
+,,Giving `canonical` a text that it printed gets exactly the same answer again.,VeriMolProofs.run_canonical_again
+,,A text that `canonical` prints comes back unchanged from `rewrite`.,VeriMolProofs.run_rewrite_of_canonical
+,,"For a text that is read as a molecule without 3D marks, `canonical` prints a text or answers with one of three errors, and nothing else: more than 1,000 atoms; too many numberings of the molecule look alike for the search; or more than 99 ring numbers needed at once.",VeriMolProofs.run_canonical_of_read
+,Molecules and canonical texts,,
+,,"Two standard texts (texts that `canonical` can give for some molecule) that stand for the same molecule, whatever the numbering of its atoms, are the same text.",VeriMolProofs.CanonicalText.molecule_injective
+,,"A text is a standard text (one that `canonical` can give for some molecule) exactly when `canonical`, given that text, prints it back unchanged and succeeds.",VeriMolProofs.isCanonicalText_iff_run
+,Perfluoro rule,,
+,,"In the rule about perfluorinated groups, ""linked"" works both ways: if one atom of a molecule is linked to another, the second is linked to the first.",VeriMolProofs.Mol.FluoroLinked.symm
+,Worked examples,,
+,,"Seven texts are read as the molecules written out by hand in the statement (atoms, hydrogens, charges, mass numbers and bonds): CC (ethane), C=CC#N (acrylonitrile), c1ccccc1 (benzene), [Na+].[Cl-] (table salt), [2H]O[2H] (heavy water), [NH4+] (ammonium) and [Mo]$[Mo] (two molybdenum atoms with a quadruple bond).",VeriMolProofs.read_examples
+,,"Writing out a bond symbol that may be left out changes nothing: C-C is read as exactly the same molecule as CC, and c:1:c:c:c:c:c:1 as the same as c1ccccc1.",VeriMolProofs.read_writtenOutSymbols
+,,"Three texts with 3D marks are read as the molecules written out by hand: in N[C@@H](C)C(=O)O (alanine) the central carbon atom is marked anticlockwise, in F/C=C/F the two fluorine atoms are on opposite sides of the double bond, and in F/C=C\F on the same side.",VeriMolProofs.read_stereo_examples
+,,"For acetic acid, CC(=O)O: the program prints the molecule written out in the statement, the plain writer gives [CH3]-[C]-1=[O].[OH]1 and the usual writer gives CC(=O)O for that molecule, and `plain` and `rewrite` print exactly these texts.",VeriMolProofs.acetic_acid_examples
+,,"Two faulty texts are refused with exit code 1 and the expected message: C1CC with ""position 1: ring 1 is opened but never closed"", and CC(C))C(=O)[O-, which has two problems, with the one further left, ""position 5: ')' has no matching '('"".",VeriMolProofs.refusal_examples
+,,"CCO and OCC are read as different atom orders of the same molecule (ethanol), and so are N[C@@H](C)C(=O)O and C[C@H](N)C(=O)O (alanine). C1CCCCC1 and C1CC1.C1CC1 have the same atoms and as many bonds but are not the same molecule, and neither are N[C@@H](C)C(=O)O and its mirror image N[C@H](C)C(=O)O.",VeriMolProofs.renumbering_examples
+,,`canonical` prints CCO both for OCC and for CCO.,VeriMolProofs.run_canonical_ethanol
