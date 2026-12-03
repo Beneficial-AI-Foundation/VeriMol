@@ -8,7 +8,7 @@ tested and with which numbers, and what has to be trusted.
 A `Mol` is the molecular graph of `SPEC.md`, section 3. "Section 9.4" means
 that section of `SPEC.md`. "Real texts" are the 62,099 SMILES texts from
 seven public collections that the checks run on
-([`reference/README.md`](reference/README.md) names them).
+([`SRC/reference/README.md`](SRC/reference/README.md) names them).
 
 Some words of this project, with the usual term beside them. The **chosen
 form** of a `Mol` is a canonical form, and the text that `canonical` prints is
@@ -22,12 +22,12 @@ graphs. **Stereo facts** are what a `Mol` stores about chirality and about the
 geometry of double bonds (section 12.1); an atom with a **free place** has
 three neighbours and a lone pair in the fourth place. A **spelling** is one
 way in which the writer writes a `Mol` as SMILES (section 9). The **model** is
-`reference/model.py`, the specification as a Python program. RDKit's
+`SRC/reference/model.py`, the specification as a Python program. RDKit's
 **clean-up** is its sanitization, which `sanitize=False` switches off.
-**Core** is the library `VeriMol.Core`, which holds all the logic, and
-**Proofs** the library `VeriMol.Proofs`, which holds the theorems. The
-**audit** (`Audit.lean`) checks those rules of the project that a machine can
-check, while the project is built, and the **ledger** (`Audit/Ledger.lean`) is
+**Core** is the library `CODE.VeriMol`, which holds all the logic, and
+**Proofs** the library `PROOF.VeriMolProofs`, which holds the theorems. The
+**audit** (`SRC/LEAN/Audit.lean`) checks those rules of the project that a machine can
+check, while the project is built, and the **ledger** (`SRC/LEAN/Audit/Ledger.lean`) is
 its list of the numbered theorems. The **filter** is the command that hands a
 `Mol` on only if it is **sound** and a **rule** holds for it (section 16):
 sound says of which `Mol`s a rule is asked, a rule is a property of a `Mol`
@@ -41,7 +41,7 @@ statements: a row of a table below can stand for several statements (each
 statement is a `theorem` of its own in Lean, and the ledger and the report of
 the build count these 97). Theorems 36 to 44, with 24 of the statements, are
 single examples; the other 73 statements hold for every input that they name.
-The exact statements stand in the files under `VeriMol/Proofs/`. The ledger
+The exact statements stand in the files under `SRC/LEAN/PROOF/VeriMolProofs/`. The ledger
 lists them in the order of the tables, and the build checks each of its lines:
 that the theorem exists, that the fingerprint of its statement is the recorded
 one (see "Trusted"), and that its proof rests on no `sorry` and on no axiom
@@ -49,7 +49,7 @@ beyond the three standard ones of Lean.
 
 The definition of "sound" and the rule of the filter, which theorems 46 to
 49 are stated with, stand in a folder of their own,
-`VeriMol/Proofs/Predicates/`. Six more theorems, about known compounds, are
+`SRC/LEAN/SPEC/VeriMolSpec/Definitions/`. Six more theorems, about known compounds, are
 proven and are not among these counts, because the ledger does not list
 them (see "Known compounds", below the tables).
 
@@ -188,7 +188,7 @@ Not proven:
   every atom in square brackets. Theorem 39 fixes both spellings for one
   `Mol`. For the others the form is tested: what the program writes must be
   what the model writes. A lemma outside the ledger is about one point of the
-  form (`VeriMol/Proofs/BracketRules.lean`): the spelling with round brackets
+  form (`SRC/LEAN/PROOF/VeriMolProofs/BracketRules.lean`): the spelling with round brackets
   keeps no list of the round brackets that are open, and for every `Mol` it
   gives the same tokens as a writer that keeps the list and closes round
   brackets in the three places where the rules of section 9.2 close them, and
@@ -418,7 +418,7 @@ parts above together.
   and the fourth statement, and so it is the canonical text of the molecule
   that it is read as, which is ethanol.
 - The two types and the two maps stand with the proofs
-  (`VeriMol/Proofs/Molecule.lean`), not in Core: they are there to state the
+  (`SRC/LEAN/PROOF/VeriMolProofs/Molecule.lean`), not in Core: they are there to state the
   theorem, and the program runs none of them.
 - The canonical texts are defined with the writer of `canonical`
   (`IsCanonicalText`, and with it the type `CanonicalText`). So the
@@ -471,11 +471,11 @@ of four pieces:
    asks the checker of the rule, and then hands the `Mol` on or refuses.
 
 The two definitions stand with the proofs, in
-`VeriMol/Proofs/Predicates/Sound.lean` and
-`VeriMol/Proofs/Predicates/FluoroGroup.lean`: they are written to be read,
+`SRC/LEAN/SPEC/VeriMolSpec/Definitions/Sound.lean` and
+`SRC/LEAN/SPEC/VeriMolSpec/Definitions/FluoroGroup.lean`: they are written to be read,
 and the program runs neither. The checkers and the filter stand in Core
-(`VeriMol/Core/Sound.lean`, `VeriMol/Core/FluoroGroup.lean`,
-`VeriMol/Core/Filter.lean`).
+(`SRC/LEAN/CODE/VeriMol/Sound.lean`, `SRC/LEAN/CODE/VeriMol/FluoroGroup.lean`,
+`SRC/LEAN/CODE/VeriMol/Filter.lean`).
 
 | # | Theorem | Its name in Lean |
 |---|---|---|
@@ -520,7 +520,7 @@ Not proven:
   long chains, perfluoroalkyl carboxylic acids "with 7 or more
   perfluorinated carbons" and perfluoroalkane sulfonates "with 6 or more",
   for any number, for groups of any shape and in any compound (the head of
-  `VeriMol/Proofs/Predicates/FluoroGroup.lean` has the source). Section 16.4
+  `SRC/LEAN/SPEC/VeriMolSpec/Definitions/FluoroGroup.lean` has the source). Section 16.4
   says what that decides, with the examples of section 16.3: one fluorine
   atom on a carbon atom without hydrogen is enough; an oxygen atom between
   two groups parts them, so a perfluoroether acid can pass; a carbon atom
@@ -558,7 +558,7 @@ Not proven:
 
 A proof cannot show that a definition says what was meant. So `Sound` and
 the rule of the filter are held against six compounds whose answers are
-known. Each is one theorem in `VeriMol/Proofs/Compounds.lean`, and says for
+known. Each is one theorem in `SRC/LEAN/PROOF/VeriMolProofs/Compounds.lean`, and says for
 one text: the reader reads it, its `Mol` is sound, and the largest
 perfluorinated group of the `Mol` has exactly so many carbon atoms (there is
 a group of at least that size, and none that is larger).
@@ -611,7 +611,7 @@ a group of at least that size, and none that is larger).
 ## Tested
 
 Tested is less than proven. The specification exists a second time as a Python
-program, the model (`reference/model.py`), and the Lean program must give the
+program, the model (`SRC/reference/model.py`), and the Lean program must give the
 model's answer, text by text. The model is a test of `SPEC.md`: it is not Lean
 and proves nothing. It was written from the same `SPEC.md` by the same AI
 assistant as the Lean program, and the Lean writer follows the model's way of
@@ -625,8 +625,8 @@ group of a compound is, not the words and the positions of the error
 messages: for those the model and `SPEC.md` are the only reference.
 
 RDKit is version 2024.03.3 and Open Babel is version 3.1.1. The checks are
-the scripts of the folder `reference/`, and
-[`reference/README.md`](reference/README.md) says how each one works, how to
+the scripts of the folder `SRC/reference/`, and
+[`SRC/reference/README.md`](SRC/reference/README.md) says how each one works, how to
 run it and how to read what it prints.
 
 - **`check_app.py`.** The function that is the whole program gives exactly
@@ -651,7 +651,7 @@ run it and how to read what it prints.
   that size, and each of the six messages of section 16 that the command can
   give is among the answers.
   Every question is put to the function, through a second small program
-  that answers up to a thousand of them in one start (`Answers.lean`). The
+  that answers up to a thousand of them in one start (`SRC/LEAN/Answers.lean`). The
   compiled program itself is started for a sample of 22,186 of them. No
   mismatch.
 
@@ -665,7 +665,7 @@ run it and how to read what it prints.
   reads the written text as it reads the original one. RDKit takes each
   canonical text for the same atoms and bonds as the rewritten text, hydrogens
   included: 62,072 by its own canonical text, and 1 by a search for each of
-  the two inside the other (`reference/README.md` says why).
+  the two inside the other (`SRC/reference/README.md` says why).
 
   *On what, and what came out:* The 62,099 real texts. Of the 62,075 that the
   program reads, RDKit reads 62,070 with exactly the same atoms and bonds, and
@@ -780,7 +780,7 @@ run it and how to read what it prints.
   that have a chosen text get the same one exactly when RDKit gives what
   `rewrite` writes for them the same canonical text. RDKit is asked with its
   clean-up off and with every hydrogen made an atom of its own
-  (`reference/README.md` says why).
+  (`SRC/reference/README.md` says why).
 
   *On what, and what came out:* The 62,075 real texts that the program reads.
   Each of the 62,073 that get a chosen text is renumbered once at random; one
@@ -862,7 +862,7 @@ run it and how to read what it prints.
   The changed program is wrong all the same: it hands on a chain of 1,001
   fluorinated carbon atoms with the number 1,001. With either mistake,
   proofs of theorem 48 no longer build.
-  To repeat the trial, change one line of `VeriMol/Core/FluoroGroup.lean`.
+  To repeat the trial, change one line of `SRC/LEAN/CODE/VeriMol/FluoroGroup.lean`.
   For the first: in `Mol.spread`, `m.neighbours c ++ todo` becomes
   `(m.neighbours c).filter (c < ·) ++ todo` (`List.filter` is Lean's own
   function, not the filter of this project); the changed program then hands
@@ -872,7 +872,7 @@ run it and how to read what it prints.
   1,001 times, then `F`. `lake build app` builds the changed program,
   because it leaves the proofs out, and the tests run without the proofs
   when `"VeriMol"` and `"Audit"` are taken out of the line `needs` of the
-  test program in `lakefile.toml`. No file of this repository repeats the
+  test program in `SRC/LEAN/lakefile.toml`. No file of this repository repeats the
   trial.
 
 ### What the checks found for stereo marks
@@ -944,7 +944,7 @@ the stored facts are also compared in two ways that use the reader alone
   Z). Elsewhere the coordinates do not show what the text says: at 156
   atoms and 4 double bonds. Of the 7 atoms with a free place, 2 were
   measured. To the other 5 RDKit gives no label. On another machine the
-  counts of this measurement can differ by a few (`reference/README.md`).
+  counts of this measurement can differ by a few (`SRC/reference/README.md`).
 - **A wrong model is noticed.** With the helper that decides between the
   two orientations made wrong on purpose, each way reports every atom that
   it compares in the first 300 texts (1,152 and 1,075 atoms). With every
@@ -1005,8 +1005,8 @@ the script counts them and does not print it.
   1,234,594 questions, inside a second small program, and it starts the
   compiled program itself 22,186 times.
 
-- **`Main.lean`, and that the compiled program answers every text as its
-  function does.** The six lines of `Main.lean` hand the arguments to
+- **`SRC/LEAN/CODE/Main.lean`, and that the compiled program answers every text as its
+  function does.** The six lines of `SRC/LEAN/CODE/Main.lean` hand the arguments to
   `VeriMol.run`, print the result and write out what is still waiting, so that
   a failure to write the answer is not lost. Nothing is proven about input and
   output. And `check_app.py` starts the compiled program for a sample only:
@@ -1033,8 +1033,8 @@ the script counts them and does not print it.
   *What limits the trust:* It is tested against RDKit and Open Babel on the
   real texts (see "Tested").
 
-- **The checkers: `Audit.lean`, `Tests.lean`, `lakefile.toml`, the second
-  program `Answers.lean` and the Python scripts in `reference/`.** Nothing
+- **The checkers: `SRC/LEAN/Audit.lean`, `SRC/LEAN/Tests.lean`, `SRC/LEAN/lakefile.toml`, the second
+  program `SRC/LEAN/Answers.lean` and the Python scripts in `SRC/reference/`.** Nothing
   checks them. Nor does anything check Lake, Lean's build tool, which decides
   what is built again after a change.
 
@@ -1044,7 +1044,7 @@ the script counts them and does not print it.
   `check_stereo.py`, `check_canonical.py` and `check_direct.py` make wrong
   answers on purpose in every run and must notice them. `check_app.py` was
   tried on 17 mistakes that were put on purpose into the program, into
-  `Main.lean` and into the second program, and reported each one; no file of
+  `SRC/LEAN/CODE/Main.lean` and into the second program, and reported each one; no file of
   this repository repeats that trial.
 
 ## How the claims are kept honest
@@ -1055,15 +1055,15 @@ the build cite the rules by their numbers, as "rule 9". They are not the
 rules 1 to 10 by which `SPEC.md` reads a text, which the code cites with
 their section.
 
-1. The version of Lean is fixed in the file `lean-toolchain` and is never
+1. The version of Lean is fixed in the file `SRC/LEAN/lean-toolchain` and is never
    changed.
 2. No Mathlib and no other dependencies.
-3. All the logic is a library, `VeriMol.Core`, called Core here, of pure and
-   total functions on simple data. The file `VeriMol/Core.lean` holds only
-   import lines, and the logic stands in the files under `VeriMol/Core/`. No
+3. All the logic is a library, `CODE.VeriMol`, called Core here, of pure and
+   total functions on simple data. The file `SRC/LEAN/CODE/VeriMol.lean` holds only
+   import lines, and the logic stands in the files under `SRC/LEAN/CODE/VeriMol/`. No
    input or output, no `partial`, no `unsafe`, no `@[implemented_by]`, no
    `@[extern]`, no `sorry`, no `axiom`, and no operation that can panic.
-4. The program, `Main.lean`, does only input and output and asks the library
+4. The program, `SRC/LEAN/CODE/Main.lean`, does only input and output and asks the library
    for every decision. On bad input it prints `error: ...` and ends with exit
    code 1.
 5. The tests are one program, run by `lake test`, without a test framework: a
@@ -1074,8 +1074,8 @@ their section.
    assistant makes none there.
 8. The AI assistant explains every step to the author in plain words, with
    the real output of the commands that it names.
-9. The theorems are a library, `VeriMol.Proofs`, called Proofs here, with no
-   `axiom` and no `native_decide`; `VeriMol/Proofs.lean` holds only import
+9. The theorems are a library, `PROOF.VeriMolProofs`, called Proofs here, with no
+   `axiom` and no `native_decide`; `SRC/LEAN/PROOF/VeriMolProofs.lean` holds only import
    lines. `sorry` is allowed only there, only for a theorem that is stated
    and not yet proven, and such theorems are listed. No statement of a
    theorem is changed or weakened without the author's approval. A theorem is
@@ -1084,12 +1084,12 @@ their section.
 
 What holds the rules in place:
 
-- **The ledger.** `Audit/Ledger.lean` lists every statement of the 49
+- **The ledger.** `SRC/LEAN/Audit/Ledger.lean` lists every statement of the 49
   numbered theorems, with a fingerprint and whether it is proven or still
   open. The build stops when a line disagrees with the files under
-  `VeriMol/Proofs/`, so a statement is not weakened unnoticed by accident
+  `SRC/LEAN/PROOF/VeriMolProofs/`, so a statement is not weakened unnoticed by accident
   (see "Trusted" for what a fingerprint covers, and what it does not).
-- **The audit.** `Audit.lean` runs whenever the project is built after a
+- **The audit.** `SRC/LEAN/Audit.lean` runs whenever the project is built after a
   change. It checks that Core contains no input or output, no unproven
   assumption and none of the escape hatches of Lean that it knows (`partial`,
   `unsafe`, `@[implemented_by]`, `@[extern]`, `@[init]`, `sorry`, axioms);

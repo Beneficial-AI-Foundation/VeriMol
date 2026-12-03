@@ -15,14 +15,14 @@
       ([`RISKS.md`](../RISKS.md), "The line of scope").
 - [ ] This is not a way past a filter or a hole in the audit. Those go to the
       private channel in [`SECURITY.md`](../SECURITY.md) first, not here.
-- [ ] `TestData.lean` is unchanged, or was written by
-      `reference/check_tests.py --write` and not by hand.
+- [ ] `SRC/LEAN/TestData.lean` is unchanged, or was written by
+      `SRC/reference/check_tests.py --write` and not by hand.
 
 ## Does it touch what checks everything else?
 
-<!-- Audit.lean, Audit/Ledger.lean, approvedMain, VeriMol/Proofs/Predicates/,
+<!-- Audit.lean, Audit/Ledger.lean, approvedMain, SRC/LEAN/SPEC/VeriMolSpec/Definitions/,
      the definitions of Core they rest on, lakefile.toml, lean-toolchain,
-     Tests.lean, reference/check_tests.py.
+     Tests.lean, SRC/reference/check_tests.py.
 
      If yes: say which, and why it has to change. These get read line by line.
      The fingerprints of the ledger catch an accidental change to a statement;

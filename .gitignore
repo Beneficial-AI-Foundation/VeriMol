@@ -2,14 +2,14 @@
 # It is recreated by "lake build", so it does not belong in Git.
 .lake/
 
-# The Python environment of the reference tools (see reference/README.md).
-# It is recreated from reference/requirements.txt.
+# The Python environment of the reference tools (see SRC/reference/README.md).
+# It is recreated from SRC/reference/requirements.txt.
 .venv/
 __pycache__/
 
-# Files fetched from the internet by reference/fetch.py. They are recreated and
-# checked against the checksums recorded in reference/sources.py.
-reference/downloads/
+# Files fetched from the internet by SRC/reference/fetch.py. They are recreated and
+# checked against the checksums recorded in SRC/reference/sources.py.
+SRC/reference/downloads/
 
 # Experiments: trial programs and trial proofs. They stay local and are never
 # committed.

@@ -391,7 +391,7 @@ def Mol.noLaterThan (c c' : Mol) : Prop :=
 `Mol.chosenForm` gives `none` where the search gives up (see "When it gives
 up" below). The first statement of theorem 25 is stated with
 `Mol.noLaterThan`, which stands with the proofs
-(`VeriMol/Proofs/Chosen.lean`). Its `≤` is Lean's own order of two lists,
+(`SRC/LEAN/PROOF/VeriMolProofs/Chosen.lean`). Its `≤` is Lean's own order of two lists,
 which is the comparison described above. The fingerprint of that statement
 (section 10; `CLAIMS.md`, "Trusted", says what a fingerprint covers) covers
 this definition and what the key is made of: `Mol.key`, the entry of an atom
@@ -444,7 +444,7 @@ neighbours of its two atoms that have the lowest new numbers (the two
 statements of section 12.1). For a well formed `Mol` and an order that names
 every atom once, the result is well formed, and it is the same molecule,
 numbered differently (theorem 20, with the helper lemma
-`Mol.renumbered_arrange` of `VeriMol/Proofs/Chosen.lean` for "well formed";
+`Mol.renumbered_arrange` of `SRC/LEAN/PROOF/VeriMolProofs/Chosen.lean` for "well formed";
 theorems 23 and 24 say both for the chosen order).
 
 **How it is found.** The program does not try every numbering. It fills the
@@ -469,7 +469,7 @@ of `O=C=O` are twins, and so are the three fluorine atoms at one carbon atom
 of `FC(F)(F)C(F)(F)F`, and the six nitrogen atoms of `N[Co+3](N)(N)(N)(N)N`.
 Two twins may be bonded to each other, as the two atoms of `CC` are.
 Exchanging two twins of a well formed `Mol` gives the same `Mol` (the helper
-lemma `Mol.renumberedBy_swapOf` of `VeriMol/Proofs/Chosen.lean`). Without
+lemma `Mol.renumberedBy_swapOf` of `SRC/LEAN/PROOF/VeriMolProofs/Chosen.lean`). Without
 care, the search would hold every order of them: 720 beginnings for the six
 nitrogen atoms alone. So it places twins in the order of their numbers. Behind
 its entry, an extension gets one more number: 1 if a twin of its new atom with
@@ -1085,7 +1085,7 @@ one of that parent, and rule 3 closes exactly that one. In front of an atom
 without a parent, and at the end of the text, none is open. The Lean program
 writes its round brackets by these facts and keeps no list of the open ones.
 It is proven that this changes no text (a helper lemma,
-`VeriMol/Proofs/BracketRules.lean`; `CLAIMS.md` says what the lemma covers and
+`SRC/LEAN/PROOF/VeriMolProofs/BracketRules.lean`; `CLAIMS.md` says what the lemma covers and
 what it does not). The model follows the rules as they stand.
 
 **Bare atoms.** An atom is written bare, without square brackets, when all of
@@ -1202,8 +1202,8 @@ reader reads it. Both spellings need 100 ring numbers for its `Mol`, so
 `CLAIMS.md` has both: every theorem about the program, with its number and
 its name in Lean; what the theorems say together, and what they do not say;
 every check, with its numbers; and what has to be trusted. The exact Lean
-statements stand in the files under `VeriMol/Proofs/`, and the ledger,
-`Audit/Ledger.lean`, lists them, each with a fingerprint of its statement.
+statements stand in the files under `SRC/LEAN/PROOF/VeriMolProofs/`, and the ledger,
+`SRC/LEAN/Audit/Ledger.lean`, lists them, each with a fingerprint of its statement.
 
 ## 11. What the program is compared with
 
@@ -1214,27 +1214,27 @@ Section 11.2 lists where this program and RDKit read a text differently.
 
 ### 11.1 The reference material
 
-The folder `reference/` holds what the program is checked against. None of
+The folder `SRC/reference/` holds what the program is checked against. None of
 it is part of the program, and `lake test` does not need it.
 
 | What | Its part |
 |---|---|
-| `reference/model.py` | This document as a Python program: the reader with every error message, the stereo facts, both spellings with their marks, the chosen form, what the program writes, the printed layout and the filter. The Lean program must give the same answer as the model, text by text. |
+| `SRC/reference/model.py` | This document as a Python program: the reader with every error message, the stereo facts, both spellings with their marks, the chosen form, what the program writes, the printed layout and the filter. The Lean program must give the same answer as the model, text by text. |
 | RDKit 2024.03.3 | With its clean-up switched off it reports what is written. It judges the reader atom by atom. It reads each text that the writer makes from the real texts, and from the random `Mol`s of the checks that have no stereo facts, as the `Mol` that was written, apart from a mass number 0, which it does not keep. It does not read every text that the writer can make so: a mass number from 65,536 on comes back as another number, or the text is refused (section 11.2). For the filter it is asked with its clean-up on: the size of the largest perfluorinated group that a search written for it finds in each real text is held against the size that the filter names (section 16). |
-| Open Babel 3.1.1 (as the Python package `openbabel-wheel` 3.1.1.23 brings it; `reference/README.md`) | A second, independent reader. It is asked where the model and RDKit disagree. Beside RDKit it reads every real text, and what the program writes for it with `rewrite` and `plain`. And its own record of the stereo marks is what the stored stereo facts are held against. |
+| Open Babel 3.1.1 (as the Python package `openbabel-wheel` 3.1.1.23 brings it; `SRC/reference/README.md`) | A second, independent reader. It is asked where the model and RDKit disagree. Beside RDKit it reads every real text, and what the program writes for it with `rewrite` and `plain`. And its own record of the stereo marks is what the stored stereo facts are held against. |
 | partialsmiles 2.0 | A strict reader. Here it is asked only whether a text is grammatical SMILES. |
 | the OpenSMILES specification | The text this document was written from: version 1.0, as its repository had it on 2 April 2026. |
 | 62,099 real SMILES texts | Seven public collections: the 4,900 different texts of the extract of the NCI Open Database that RDKit ships, and the MoleculeNet sets HIV, Tox21, Lipophilicity, BBBP, ClinTox and SIDER. |
 
-Every fetched file has a recorded checksum. `reference/README.md` says how to
+Every fetched file has a recorded checksum. `SRC/reference/README.md` says how to
 fetch the files and how to run each check.
 
 The tests that `lake test` runs use the SMILES texts that this document
 quotes as examples (every quoted text that is read, and every text that is
 given with the position of its problem), further texts written for the
-tests, and 100 of the NCI texts. `reference/test_cases.py` lists them, and
-`reference/check_tests.py` writes their expected results, as the model gives
-them, into `TestData.lean`.
+tests, and 100 of the NCI texts. `SRC/reference/test_cases.py` lists them, and
+`SRC/reference/check_tests.py` writes their expected results, as the model gives
+them, into `SRC/LEAN/TestData.lean`.
 
 ### 11.2 Where this program and RDKit differ
 
@@ -1676,7 +1676,7 @@ three, sulfur with a charge, phosphorus, arsenic and selenium with a charge.
 Where both programs keep the mark, which in these texts is at nitrogen and at
 sulfur, they read mirror images of each other. Two of the texts have a second
 marked atom, so that the two readings are two different molecules
-(`reference/check_spec.py` checks these two): RDKit reads `C[N@]1C[C@H]1C` as
+(`SRC/reference/check_spec.py` checks these two): RDKit reads `C[N@]1C[C@H]1C` as
 the molecule that Open Babel reads from `C[N@@]1C[C@H]1C`, and
 `C[S@+]1CC[C@H](C)C1` as the molecule that Open Babel reads from
 `C[S@@+]1CC[C@H](C)C1`. RDKit also writes such texts itself, and reads them
@@ -2010,7 +2010,7 @@ meant for a well formed `Mol`.
   of a wording for long chains, by which perfluoroalkyl carboxylic acids
   "with 7 or more perfluorinated carbons" and perfluoroalkane sulfonates
   "with 6 or more perfluorinated carbons" are long-chain (Buck and others,
-  2011; `VeriMol/Proofs/Predicates/FluoroGroup.lean` has the source). The
+  2011; `SRC/LEAN/SPEC/VeriMolSpec/Definitions/FluoroGroup.lean` has the source). The
   rule takes such a number for groups of any shape and in any compound, and
   it looks at the group alone. So no one number gives that wording back:
   with 7 the rule holds for the sulfonic acid above, which the wording
